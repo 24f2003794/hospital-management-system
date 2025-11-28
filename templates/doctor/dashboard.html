@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>Doctor's Dashboard</h2>
+        <p class="text-muted">Welcome, Dr. {{ user.doctor_profile.last_name }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('doctor.availability') }}" class="btn btn-outline-primary">📅 Update Availability</a>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Upcoming Appointments</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Patient Name</th>
+                    <th>Age/Gender</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td>{{ appt.date }}</td>
+                    <td>{{ appt.time }}</td>
+                    <td>
+                        {{ appt.patient.first_name }} {{ appt.patient.last_name }}
+                        <br>
+                        <a href="{{ url_for('doctor.patient_history', id=appt.patient.id) }}" class="badge bg-info text-decoration-none">View History</a>
+                    </td>
+                    <td>{{ appt.patient.age }} / {{ appt.patient.gender }}</td>
+                    <td>
+                        <a href="{{ url_for('doctor.treat_appointment', id=appt.id) }}" class="btn btn-success btn-sm">✅ Complete & Treat</a>
+                        <a href="{{ url_for('doctor.cancel_appointment', id=appt.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this appointment?')">❌ Cancel</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4">No upcoming appointments found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
