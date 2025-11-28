@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Manage Doctors</h3>
+    <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-success">+ Add New Doctor</a>
+</div>
+
+<form class="d-flex mb-3" method="GET">
+    <input class="form-control me-2" type="search" name="q" placeholder="Search by name or specialization" value="{{ request.args.get('q', '') }}">
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Specialization</th>
+            <th>Qualification</th>
+            <th>Contact</th>
+            <th>Availability</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for doc in doctors %}
+        <tr>
+            <td>Dr. {{ doc.first_name }} {{ doc.last_name }}</td>
+            <td>{{ doc.department.name }}</td>
+            <td>{{ doc.qualification }}</td>
+            <td>{{ doc.contact_info }}</td>
+            <td>{{ doc.available_days }}</td>
+            <td>
+                <a href="{{ url_for('admin.edit_doctor', id=doc.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{{ url_for('admin.delete_doctor', id=doc.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure? This will remove the doctor and their account.')">Delete</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" class="text-center">No doctors found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}

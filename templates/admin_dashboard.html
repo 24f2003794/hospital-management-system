@@ -1,9 +1,0 @@
-{% extends "layout.html" %}
-{% block content %}
-<div class="alert alert-info">
-    <h4>Admin Dashboard</h4>
-    <p>Welcome, {{ user.admin_profile.full_name if user.admin_profile else user.username }}!</p>
-    <hr>
-    <p class="mb-0">You have full access to manage doctors and appointments.</p>
-</div>
-{% endblock %}

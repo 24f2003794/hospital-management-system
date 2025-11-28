@@ -54,13 +54,13 @@ def register():
             flash('Username already exists.', 'danger')
             return redirect(url_for('auth.register'))
 
-        # Create User
+        # Create user
         hashed_pw = generate_password_hash(password)
         new_user = User(username=username, password=hashed_pw, role='patient')
         db.session.add(new_user)
         db.session.commit()
 
-        # Create Patient Profile
+        # Create patient profile
         new_patient = Patient(
             user_id=new_user.id,
             first_name=fname,

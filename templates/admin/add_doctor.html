@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3>Add New Doctor</h3>
+<div class="card p-4">
+    <form method="POST">
+        <h5 class="text-primary">Login Credentials</h5>
+        <div class="row mb-3">
+            <div class="col">
+                <label>Username</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+            <div class="col">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+        </div>
+        <hr>
+        <h5 class="text-primary">Profile Details</h5>
+        <div class="row mb-3">
+            <div class="col">
+                <label>First Name</label>
+                <input type="text" name="first_name" class="form-control" required>
+            </div>
+            <div class="col">
+                <label>Last Name</label>
+                <input type="text" name="last_name" class="form-control" required>
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label>Department / Specialization</label>
+            <select name="department_id" class="form-select" required>
+                <option value="">Select Department...</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}">{{ dept.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label>Qualification (e.g., MBBS, MD)</label>
+            <input type="text" name="qualification" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Contact Info</label>
+            <input type="text" name="contact" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Availability (e.g., Mon, Wed, Fri - 9AM to 5PM)</label>
+            <input type="text" name="availability" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-success">Create Doctor Account</button>
+        <a href="{{ url_for('admin.doctors') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

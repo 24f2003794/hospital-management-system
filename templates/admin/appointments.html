@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3>All Appointments</h3>
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Department</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for appt in appointments %}
+        <tr>
+            <td>{{ appt.date }}</td>
+            <td>{{ appt.time }}</td>
+            <td>{{ appt.patient.first_name }} {{ appt.patient.last_name }}</td>
+            <td>Dr. {{ appt.doctor.first_name }} {{ appt.doctor.last_name }}</td>
+            <td>{{ appt.doctor.department.name }}</td>
+            <td>
+                {% if appt.status == 'Booked' %}
+                    <span class="badge bg-primary">Booked</span>
+                {% elif appt.status == 'Completed' %}
+                    <span class="badge bg-success">Completed</span>
+                {% else %}
+                    <span class="badge bg-danger">Cancelled</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center">No appointments found in system.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}

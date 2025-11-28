@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3>Manage Patients</h3>
+
+<form class="d-flex mb-3" method="GET">
+    <input class="form-control me-2" type="search" name="q" placeholder="Search by name or username" value="{{ request.args.get('q', '') }}">
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+</form>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Username</th>
+            <th>Contact</th>
+            <th>Age</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in patients %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.first_name }} {{ p.last_name }}</td>
+            <td>{{ p.user.username }}</td>
+            <td>{{ p.contact_info }}</td>
+            <td>{{ p.age }}</td>
+            <td>
+                <a href="{{ url_for('admin.delete_patient', id=p.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Blacklist/Delete this patient? This cannot be undone.')">Remove/Blacklist</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center">No patients found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}
