@@ -40,11 +40,28 @@ def profile():
     profile = current_user.patient_profile
     
     if request.method == 'POST':
+        raw_age = request.form.get('age')
+        raw_contact = request.form.get('contact')
+        
+        # validation: check if age is valid
+        try:
+            age_int = int(raw_age)
+            if age_int < 0 or age_int > 120:
+                raise ValueError
+        except (ValueError, TypeError):
+            flash('Invalid Age. Please enter a number between 0 and 120.', 'danger')
+            return render_template('patient/profile.html', patient=profile)
+
+        # validation: check contact info length
+        if len(raw_contact) < 10:
+            flash('Contact info is too short. Please provide a valid number.', 'danger')
+            return render_template('patient/profile.html', patient=profile)
+        
         profile.first_name = request.form.get('first_name')
         profile.last_name = request.form.get('last_name')
-        profile.age = request.form.get('age')
+        profile.age = age_int
         profile.gender = request.form.get('gender')
-        profile.contact_info = request.form.get('contact')
+        profile.contact_info = raw_contact
         
         db.session.commit()
         flash('Profile updated successfully!', 'success')
