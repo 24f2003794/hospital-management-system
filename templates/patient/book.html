@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4>Book Appointment</h4>
+                <p class="mb-0">with Dr. {{ doctor.first_name }} {{ doctor.last_name }} ({{ doctor.department.name }})</p>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Doctor's Availability:</strong> {{ doctor.available_days }}
+                </div>
+                
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Select Date</label>
+                        <input type="date" name="date" class="form-control" required min="{{ get_today_date }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Select Time</label>
+                        <input type="time" name="time" class="form-control" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Confirm Booking</button>
+                    <a href="{{ url_for('patient.search') }}" class="btn btn-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

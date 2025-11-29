@@ -1,7 +1,0 @@
-{% extends "layout.html" %}
-{% block content %}
-<div class="alert alert-warning">
-    <h4>Patient Dashboard</h4>
-    <p>Welcome, {{ user.patient_profile.first_name if user.patient_profile else user.username }}!</p>
-</div>
-{% endblock %}

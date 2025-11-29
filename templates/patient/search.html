@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3 class="mb-3">Find a Doctor</h3>
+
+<form class="card p-3 bg-light mb-4" method="GET">
+    <div class="row g-3">
+        <div class="col-md-5">
+            <input type="text" name="q" class="form-control" placeholder="Search by doctor's name" value="{{ request.args.get('q', '') }}">
+        </div>
+        <div class="col-md-5">
+            <select name="department_id" class="form-select">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}" {% if request.args.get('department_id') == dept.id|string %}selected{% endif %}>{{ dept.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+    </div>
+</form>
+
+<!-- Doctor List -->
+<div class="row">
+    {% for doc in doctors %}
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Dr. {{ doc.first_name }} {{ doc.last_name }}</h5>
+                <h6 class="card-subtitle mb-2 text-primary">{{ doc.department.name }}</h6>
+                <p class="card-text">
+                    <strong>Qualification:</strong> {{ doc.qualification }}<br>
+                    <small class="text-muted">Available: {{ doc.available_days }}</small>
+                </p>
+                <a href="{{ url_for('patient.book', doctor_id=doc.id) }}" class="btn btn-success w-100">Book Appointment</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center text-muted">No doctors found matching your criteria.</div>
+    {% endfor %}
+</div>
+{% endblock %}
