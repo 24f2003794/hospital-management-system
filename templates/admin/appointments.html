@@ -1,15 +1,15 @@
 {% extends "layout.html" %}
 {% block content %}
-<h3>All Appointments</h3>
-<table class="table table-bordered">
+<h3>All Appointments Log</h3>
+<table class="table table-bordered table-striped">
     <thead class="table-dark">
         <tr>
             <th>Date</th>
             <th>Time</th>
             <th>Patient</th>
             <th>Doctor</th>
-            <th>Department</th>
             <th>Status</th>
+            <th>Action</th>
         </tr>
     </thead>
     <tbody>
@@ -18,8 +18,7 @@
             <td>{{ appt.date }}</td>
             <td>{{ appt.time }}</td>
             <td>{{ appt.patient.first_name }} {{ appt.patient.last_name }}</td>
-            <td>Dr. {{ appt.doctor.first_name }} {{ appt.doctor.last_name }}</td>
-            <td>{{ appt.doctor.department.name }}</td>
+            <td>Dr. {{ appt.doctor.last_name }}</td>
             <td>
                 {% if appt.status == 'Booked' %}
                     <span class="badge bg-primary">Booked</span>
@@ -29,9 +28,16 @@
                     <span class="badge bg-danger">Cancelled</span>
                 {% endif %}
             </td>
+            <td>
+                {% if appt.status == 'Booked' %}
+                <a href="{{ url_for('admin.cancel_appointment', id=appt.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Force cancel this appointment?')">Cancel</a>
+                {% else %}
+                <span class="text-muted">-</span>
+                {% endif %}
+            </td>
         </tr>
         {% else %}
-        <tr><td colspan="6" class="text-center">No appointments found in system.</td></tr>
+        <tr><td colspan="6" class="text-center">No appointments found.</td></tr>
         {% endfor %}
     </tbody>
 </table>

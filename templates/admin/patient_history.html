@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="mb-3">
+    <h3>Medical Records: {{ patient.first_name }} {{ patient.last_name }}</h3>
+    <p>Patient ID: {{ patient.id }} | Contact: {{ patient.contact_info }}</p>
+</div>
+
+{% for record in history %}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between">
+        <span><strong>Date:</strong> {{ record.appointment.date }}</span>
+        <span>Dr. {{ record.appointment.doctor.first_name }} {{ record.appointment.doctor.last_name }}</span>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <h6 class="text-danger">Diagnosis</h6>
+                <p>{{ record.diagnosis }}</p>
+            </div>
+            <div class="col-md-4">
+                <h6 class="text-success">Prescription</h6>
+                <p>{{ record.prescription }}</p>
+            </div>
+            <div class="col-md-4">
+                <h6 class="text-secondary">Notes</h6>
+                <p>{{ record.notes }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">No treatment history found for this patient.</div>
+{% endfor %}
+
+<a href="{{ url_for('admin.patients') }}" class="btn btn-secondary mt-3">Back to Patient List</a>
+{% endblock %}

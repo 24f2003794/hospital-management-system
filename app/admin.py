@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from werkzeug.security import generate_password_hash
 from app import db
-from app.models import User, Doctor, Patient, Appointment, Department
+from app.models import User, Doctor, Patient, Appointment, Department, Treatment
 from app.decorators import role_required
 
 admin = Blueprint('admin', __name__, url_prefix='/admin')
@@ -118,12 +118,11 @@ def delete_doctor(id):
     flash('Doctor removed from system.', 'warning')
     return redirect(url_for('admin.doctors'))
 
-# MANAGE PATIENTS
+# --- MANAGE PATIENTS (Updated with History Link) ---
 @admin.route('/patients')
 @login_required
 @role_required('admin')
 def patients():
-    # Search patients by name, ID, or contact
     q = request.args.get('q')
     if q:
         patients = Patient.query.join(User).filter(
@@ -135,24 +134,44 @@ def patients():
         patients = Patient.query.all()
     return render_template('admin/patients.html', patients=patients)
 
+@admin.route('/patients/history/<int:id>')
+@login_required
+@role_required('admin')
+def patient_history(id):
+    patient = Patient.query.get_or_404(id)
+    # Admin viewing complete history
+    history = Treatment.query.join(Appointment).filter(
+        Appointment.patient_id == patient.id
+    ).order_by(Appointment.date.desc()).all()
+    
+    return render_template('admin/patient_history.html', patient=patient, history=history)
+
 @admin.route('/patients/delete/<int:id>')
 @login_required
 @role_required('admin')
 def delete_patient(id):
     patient = Patient.query.get_or_404(id)
     user = User.query.get(patient.user_id)
-    
     db.session.delete(patient)
     db.session.delete(user)
     db.session.commit()
-    
     flash('Patient blacklisted/removed.', 'danger')
     return redirect(url_for('admin.patients'))
 
-# VIEW APPOINTMENTS
+# MANAGE APPOINTMENTS
 @admin.route('/appointments')
 @login_required
 @role_required('admin')
 def appointments():
     all_appts = Appointment.query.order_by(Appointment.date.desc(), Appointment.time.desc()).all()
     return render_template('admin/appointments.html', appointments=all_appts)
+
+@admin.route('/appointments/cancel/<int:id>')
+@login_required
+@role_required('admin')
+def cancel_appointment(id):
+    appt = Appointment.query.get_or_404(id)
+    appt.status = 'Cancelled'
+    db.session.commit()
+    flash('Appointment cancelled by Admin.', 'warning')
+    return redirect(url_for('admin.appointments'))

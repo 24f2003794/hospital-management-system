@@ -24,22 +24,39 @@
                     <th>Time</th>
                     <th>Doctor</th>
                     <th>Department</th>
+                    <th>Status</th> <!-- ADDED COLUMN -->
                     <th>Action</th>
                 </tr>
             </thead>
             <tbody>
                 {% for appt in upcoming %}
-                <tr>
+                <!-- Add color highlight if cancelled -->
+                <tr class="{% if appt.status == 'Cancelled' %}table-danger text-muted{% endif %}">
                     <td>{{ appt.date }}</td>
                     <td>{{ appt.time.strftime('%I:%M %p') }}</td>
                     <td>Dr. {{ appt.doctor.last_name }}</td>
                     <td>{{ appt.doctor.department.name }}</td>
                     <td>
+                        <!-- ADDED STATUS BADGES -->
+                        {% if appt.status == 'Booked' %}
+                            <span class="badge bg-primary">Booked</span>
+                        {% elif appt.status == 'Completed' %}
+                            <span class="badge bg-success">Completed</span>
+                        {% else %}
+                            <span class="badge bg-danger">Cancelled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Only show Cancel button if status is Booked -->
+                        {% if appt.status == 'Booked' %}
                         <a href="{{ url_for('patient.cancel', id=appt.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to cancel?')">Cancel</a>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="5" class="text-center">No upcoming appointments.</td></tr>
+                <tr><td colspan="6" class="text-center">No upcoming appointments.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -49,7 +66,7 @@
 <!-- Medical History Section -->
 <div class="card shadow">
     <div class="card-header bg-success text-white">
-        <h5 class="mb-0">Medical History (Past Visits)</h5>
+        <h5 class="mb-0">📂 Medical History (Past Visits)</h5>
     </div>
     <div class="card-body">
         {% for record in history %}

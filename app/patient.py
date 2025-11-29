@@ -19,8 +19,7 @@ def dashboard():
     # upcoming appointments
     upcoming = Appointment.query.filter(
         Appointment.patient_id == patient_profile.id,
-        Appointment.date >= date.today(),
-        Appointment.status != 'Cancelled'
+        Appointment.date >= date.today()
     ).order_by(Appointment.date.asc(), Appointment.time.asc()).all()
 
     # medical history (past appointments)
