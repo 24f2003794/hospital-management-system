@@ -2,6 +2,7 @@ from functools import wraps
 from flask import abort
 from flask_login import current_user
 
+# flask_login
 def role_required(role_name):
     def decorator(f):
         @wraps(f)
