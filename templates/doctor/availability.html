@@ -1,22 +1,79 @@
 {% extends "layout.html" %}
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h4>Update Availability</h4>
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Weekly Schedule Manager</h4>
             </div>
             <div class="card-body">
+                
                 <form method="POST">
-                    <div class="mb-3">
-                        <label class="form-label">Availability Schedule (Next 7 Days)</label>
-                        <input type="text" name="availability" class="form-control" 
-                               value="{{ doctor.available_days }}" 
-                               placeholder="e.g. Mon, Wed, Fri (9 AM - 2 PM)">
-                        <div class="form-text">Patients will see this when booking appointments.</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 10%;">Working<br>(Yes/No)</th>
+                                    <th style="width: 10%;">Day</th>
+                                    <th>Shift Start Time</th>
+                                    <th>Shift End Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+                                {% for day in days %}
+                                <tr>
+                                    <td>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" name="active_{{ day }}" id="active_{{ day }}">
+                                        </div>
+                                    </td>
+                                    <td><strong>{{ day }}</strong></td>
+                                    <td>
+                                        <select name="start_{{ day }}" class="form-select form-select-sm">
+                                            <option value="08:00 AM">08:00 AM</option>
+                                            <option value="09:00 AM">09:00 AM</option>
+                                            <option value="10:00 AM">10:00 AM</option>
+                                            <option value="11:00 AM">11:00 AM</option>
+                                            <option value="12:00 PM">12:00 PM</option>
+                                            <option value="01:00 PM">01:00 PM</option>
+                                            <option value="02:00 PM">02:00 PM</option>
+                                            <option value="03:00 PM">03:00 PM</option>
+                                            <option value="04:00 PM">04:00 PM</option>
+                                            <option value="05:00 PM">05:00 PM</option>
+                                            <option value="06:00 PM">06:00 PM</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="end_{{ day }}" class="form-select form-select-sm">
+                                            <option value="10:00 AM">10:00 AM</option>
+                                            <option value="11:00 AM">11:00 AM</option>
+                                            <option value="12:00 PM">12:00 PM</option>
+                                            <option value="01:00 PM">01:00 PM</option>
+                                            <option value="02:00 PM">02:00 PM</option>
+                                            <option value="03:00 PM">03:00 PM</option>
+                                            <option value="04:00 PM">04:00 PM</option>
+                                            <option value="05:00 PM">05:00 PM</option>
+                                            <option value="06:00 PM">06:00 PM</option>
+                                            <option value="07:00 PM">07:00 PM</option>
+                                            <option value="08:00 PM">08:00 PM</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
-                    <button type="submit" class="btn btn-primary">Update Schedule</button>
-                    <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-secondary">Cancel</a>
+
+                    <div class="alert alert-info">
+                        <strong>Current Schedule:</strong><br>
+                        {{ doctor.available_days or 'No schedule set yet.' }}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4">Save Weekly Schedule</button>
+                    </div>
                 </form>
             </div>
         </div>

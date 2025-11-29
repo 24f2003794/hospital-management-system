@@ -102,11 +102,23 @@ def availability():
     doc = current_user.doctor_profile
     
     if request.method == 'POST':
-        # only plain text update for now
-        new_avail = request.form.get('availability')
-        doc.available_days = new_avail
-        db.session.commit()
-        flash('Availability schedule updated.', 'success')
-        return redirect(url_for('doctor.dashboard'))
+        days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        schedule_parts = []
+        
+        for day in days:
+            is_active = request.form.get(f'active_{day}')
+            if is_active:
+                start = request.form.get(f'start_{day}')
+                end = request.form.get(f'end_{day}')
+                schedule_parts.append(f"{day}: {start}-{end}")
+        
+        if not schedule_parts:
+            flash('Please select at least one active day.', 'danger')
+        else:
+            final_schedule = " | ".join(schedule_parts)
+            doc.available_days = final_schedule
+            db.session.commit()
+            flash('Weekly schedule updated successfully.', 'success')
+            return redirect(url_for('doctor.dashboard'))
         
     return render_template('doctor/availability.html', doctor=doc)

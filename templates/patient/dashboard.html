@@ -2,19 +2,36 @@
 {% block content %}
 <div class="row mb-4">
     <div class="col-md-8">
-        <h2>My Health Dashboard</h2>
-        <p class="text-muted">Welcome, {{ user.patient_profile.first_name }} {{ user.patient_profile.last_name }}</p>
+        <h2 class="text-light">My Health Dashboard</h2>
+        <h6 class="text-light">Welcome, {{ user.patient_profile.first_name }} {{ user.patient_profile.last_name }}</h6>
     </div>
     <div class="col-md-4 text-end">
-        <a href="{{ url_for('patient.search') }}" class="btn btn-primary btn-lg">🔍 Find Doctor & Book</a>
-        <a href="{{ url_for('patient.profile') }}" class="btn btn-outline-secondary">User Profile</a>
+        <a href="{{ url_for('patient.search') }}" class="btn btn-lg btn-light text-primary me-2">Find Doctor & Book</a>
+        <a href="{{ url_for('patient.profile') }}" class="btn btn-light text-dark">My Profile</a>
     </div>
 </div>
 
-<!-- Upcoming Appointments Section -->
+<div class="card shadow mb-4">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">Hospital Departments</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+            {% for dept in departments %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <span class="fw-bold">{{ dept.name }}</span>
+                <a href="{{ url_for('patient.department_details', id=dept.id) }}" class="btn btn-sm btn-outline-primary rounded-pill">View Details</a>
+            </div>
+            {% else %}
+            <div class="p-3 text-center text-muted">No departments found.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
 <div class="card shadow mb-4">
     <div class="card-header bg-primary text-white">
-        <h5 class="mb-0">📅 Upcoming Appointments</h5>
+        <h5 class="mb-0">Upcoming Appointments</h5>
     </div>
     <div class="card-body">
         <table class="table table-hover">
@@ -24,20 +41,18 @@
                     <th>Time</th>
                     <th>Doctor</th>
                     <th>Department</th>
-                    <th>Status</th> <!-- ADDED COLUMN -->
+                    <th>Status</th> 
                     <th>Action</th>
                 </tr>
             </thead>
             <tbody>
                 {% for appt in upcoming %}
-                <!-- Add color highlight if cancelled -->
                 <tr class="{% if appt.status == 'Cancelled' %}table-danger text-muted{% endif %}">
                     <td>{{ appt.date }}</td>
                     <td>{{ appt.time.strftime('%I:%M %p') }}</td>
                     <td>Dr. {{ appt.doctor.last_name }}</td>
                     <td>{{ appt.doctor.department.name }}</td>
                     <td>
-                        <!-- ADDED STATUS BADGES -->
                         {% if appt.status == 'Booked' %}
                             <span class="badge bg-primary">Booked</span>
                         {% elif appt.status == 'Completed' %}
@@ -47,7 +62,6 @@
                         {% endif %}
                     </td>
                     <td>
-                        <!-- Only show Cancel button if status is Booked -->
                         {% if appt.status == 'Booked' %}
                         <a href="{{ url_for('patient.cancel', id=appt.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to cancel?')">Cancel</a>
                         {% else %}
@@ -63,17 +77,16 @@
     </div>
 </div>
 
-<!-- Medical History Section -->
 <div class="card shadow">
     <div class="card-header bg-success text-white">
-        <h5 class="mb-0">📂 Medical History (Past Visits)</h5>
+        <h5 class="mb-0">Medical History</h5>
     </div>
     <div class="card-body">
         {% for record in history %}
         <div class="card mb-3 border-success">
             <div class="card-body">
                 <h6 class="card-title d-flex justify-content-between">
-                    <span><strong>{{ record.appointment.date }}</strong> - Dr. {{ record.appointment.doctor.last_name }}</span>
+                    <span><strong>{{ record.appointment.date }}</strong>, {{record.appointment.time}} (Dr. {{ record.appointment.doctor.last_name }})</span>
                     <span class="badge bg-success">Completed</span>
                 </h6>
                 <hr>

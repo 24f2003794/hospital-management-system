@@ -9,7 +9,6 @@
                     <div class="row mb-3">
                         <div class="col">
                             <label class="form-label">First Name</label>
-                            <!-- Validation: specific pattern (letters only) -->
                             <input type="text" name="first_name" class="form-control" value="{{ patient.first_name }}" required pattern="[A-Za-z\s]+" title="Letters only">
                         </div>
                         <div class="col">
@@ -38,8 +37,8 @@
                         <input type="text" name="contact" class="form-control" value="{{ patient.contact_info }}" minlength="10" required>
                     </div>
                     
-                    <button type="submit" class="btn btn-primary">Update Profile</button>
-                    <a href="{{ url_for('patient.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+                    <button type="submit" class="btn btn-success">Update Profile</button>
+                    <a href="{{ url_for('patient.dashboard') }}" class="btn btn-dark">Back to Dashboard</a>
                 </form>
             </div>
         </div>

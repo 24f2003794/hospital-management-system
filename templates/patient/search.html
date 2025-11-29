@@ -21,7 +21,6 @@
     </div>
 </form>
 
-<!-- Doctor List -->
 <div class="row">
     {% for doc in doctors %}
     <div class="col-md-6 mb-3">
@@ -38,7 +37,7 @@
         </div>
     </div>
     {% else %}
-    <div class="col-12 text-center text-muted">No doctors found matching your criteria.</div>
+    <div class="col-12 text-center text-danger">No doctors found matching your criteria.</div>
     {% endfor %}
 </div>
 {% endblock %}

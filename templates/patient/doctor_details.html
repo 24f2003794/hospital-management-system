@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body text-center p-5">
+                <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 120px; height: 120px;">
+                    <span style="font-size: 60px;">👤</span>
+                </div>
+                
+                <h2 class="card-title mb-1">Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h2>
+                <h5 class="text-primary mb-3">{{ doctor.department.name }}</h5>
+                
+                <div class="text-start mt-4 px-4">
+                    <p><strong>Qualification:</strong> {{ doctor.qualification }}</p>
+                    <p><strong>Contact Info:</strong> {{ doctor.contact_info }}</p>
+                    <p><strong>Experience:</strong> Senior Specialist</p> 
+                    <div class="alert alert-light border mt-3">
+                        <p class="mb-0">Dr. {{ doctor.last_name }} is a dedicated professional in the {{ doctor.department.name }} department, committed to providing the highest standard of patient care.</p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{{ url_for('patient.department_details', id=doctor.department.id) }}" class="btn btn-outline-secondary px-4">Go Back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

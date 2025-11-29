@@ -2,10 +2,90 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from datetime import datetime, date
 from app import db
+import re
 from app.models import User, Patient, Doctor, Appointment, Department, Treatment
 from app.decorators import role_required
 
 patient = Blueprint('patient', __name__, url_prefix='/patient')
+
+# check doctor availability
+def is_doctor_available(doctor, appt_date, appt_time):
+    avail_str = doctor.available_days
+    if not avail_str:
+        return False, "Doctor has no schedule set."
+    
+    day_name = appt_date.strftime("%a")
+    day_rules = avail_str.split('|')
+    
+    target_rule = None
+    for rule in day_rules:
+        if rule.strip().startswith(day_name + ":"):
+            target_rule = rule.strip()
+            break
+            
+    if not target_rule:
+        return False, f"Doctor is not available on {day_name}s."
+    
+    try:
+        time_part = target_rule.split(': ', 1)[1]
+        start_str, end_str = time_part.split('-')
+        
+        start_time = datetime.strptime(start_str.strip(), "%I:%M %p").time()
+        end_time = datetime.strptime(end_str.strip(), "%I:%M %p").time()
+        
+        if not (start_time <= appt_time <= end_time):
+            return False, f"On {day_name}, doctor is only available between {start_str} and {end_str}."
+            
+    except (ValueError, IndexError):
+        return False, "Error parsing doctor schedule."
+
+    return True, "Available"
+
+# book appointment
+@patient.route('/book/<int:doctor_id>', methods=['GET', 'POST'])
+@login_required
+@role_required('patient')
+def book(doctor_id):
+    doctor = Doctor.query.get_or_404(doctor_id)
+    
+    if request.method == 'POST':
+        date_str = request.form.get('date')
+        time_str = request.form.get('time')
+        
+        appt_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+        appt_time = datetime.strptime(time_str, '%H:%M').time()
+        
+        if appt_date < date.today():
+            flash('Cannot book past dates.', 'danger')
+            return redirect(url_for('patient.book', doctor_id=doctor.id))
+
+        is_avail, msg = is_doctor_available(doctor, appt_date, appt_time)
+        if not is_avail:
+            flash(msg, 'danger')
+            return redirect(url_for('patient.book', doctor_id=doctor.id))
+
+        existing = Appointment.query.filter_by(
+            doctor_id=doctor.id, date=appt_date, time=appt_time
+        ).filter(Appointment.status != 'Cancelled').first()
+        
+        if existing:
+            flash('Slot already taken.', 'danger')
+            return redirect(url_for('patient.book', doctor_id=doctor.id))
+
+        new_appt = Appointment(
+            doctor_id=doctor.id,
+            patient_id=current_user.patient_profile.id,
+            date=appt_date,
+            time=appt_time,
+            status='Booked'
+        )
+        db.session.add(new_appt)
+        db.session.commit()
+        
+        flash('Booked successfully!', 'success')
+        return redirect(url_for('patient.dashboard'))
+        
+    return render_template('patient/book.html', doctor=doctor)
 
 # DASHBOARD
 @patient.route('/dashboard')
@@ -14,15 +94,18 @@ patient = Blueprint('patient', __name__, url_prefix='/patient')
 def dashboard():
     patient_profile = current_user.patient_profile
     if not patient_profile:
-        return redirect(url_for('patient.profile')) # Force profile creation if missing
+        return redirect(url_for('patient.profile'))
 
-    # upcoming appointments
+    # Departments
+    departments = Department.query.all()
+
+    # Upcoming appointments
     upcoming = Appointment.query.filter(
         Appointment.patient_id == patient_profile.id,
         Appointment.date >= date.today()
     ).order_by(Appointment.date.asc(), Appointment.time.asc()).all()
 
-    # medical history (past appointments)
+    # Medical history
     history = Treatment.query.join(Appointment).filter(
         Appointment.patient_id == patient_profile.id
     ).order_by(Appointment.date.desc()).all()
@@ -30,7 +113,23 @@ def dashboard():
     return render_template('patient/dashboard.html', 
                          user=current_user, 
                          upcoming=upcoming, 
-                         history=history)
+                         history=history,
+                         departments=departments)
+
+@patient.route('/department/<int:id>')
+@login_required
+@role_required('patient')
+def department_details(id):
+    dept = Department.query.get_or_404(id)
+    return render_template('patient/department_details.html', department=dept)
+
+# doctor info
+@patient.route('/doctor/info/<int:id>')
+@login_required
+@role_required('patient')
+def doctor_details(id):
+    doctor = Doctor.query.get_or_404(id)
+    return render_template('patient/doctor_details.html', doctor=doctor)
 
 # manage profile
 @patient.route('/profile', methods=['GET', 'POST'])
@@ -91,52 +190,6 @@ def search():
     departments = Department.query.all()
     
     return render_template('patient/search.html', doctors=doctors, departments=departments)
-
-# book appointment
-@patient.route('/book/<int:doctor_id>', methods=['GET', 'POST'])
-@login_required
-@role_required('patient')
-def book(doctor_id):
-    doctor = Doctor.query.get_or_404(doctor_id)
-    
-    if request.method == 'POST':
-        date_str = request.form.get('date')
-        time_str = request.form.get('time')
-        
-        appt_date = datetime.strptime(date_str, '%Y-%m-%d').date()
-        appt_time = datetime.strptime(time_str, '%H:%M').time()
-        
-        # ensure appointment not booked in past
-        if appt_date < date.today():
-            flash('Cannot book appointments in the past.', 'danger')
-            return redirect(url_for('patient.book', doctor_id=doctor.id))
-
-        # check doctor availability to avoid multiple bookings
-        existing = Appointment.query.filter_by(
-            doctor_id=doctor.id, 
-            date=appt_date, 
-            time=appt_time
-        ).filter(Appointment.status != 'Cancelled').first()
-        
-        if existing:
-            flash('Doctor is already booked at this time. Please choose another slot.', 'danger')
-            return redirect(url_for('patient.book', doctor_id=doctor.id))
-
-        # Create Appointment
-        new_appt = Appointment(
-            doctor_id=doctor.id,
-            patient_id=current_user.patient_profile.id,
-            date=appt_date,
-            time=appt_time,
-            status='Booked'
-        )
-        db.session.add(new_appt)
-        db.session.commit()
-        
-        flash('Appointment booked successfully!', 'success')
-        return redirect(url_for('patient.dashboard'))
-        
-    return render_template('patient/book.html', doctor=doctor)
 
 # cancel appointment
 @patient.route('/appointment/<int:id>/cancel')

@@ -27,17 +27,20 @@ def dashboard():
 @login_required
 @role_required('admin')
 def doctors():
-    # Search doctors by name or specialization
     q = request.args.get('q')
+    dept_id = request.args.get('department_id')
+    query = Doctor.query.join(User).join(Department)
     if q:
-        doctors = Doctor.query.join(User).join(Department).filter(
+        query = query.filter(
             (Doctor.first_name.contains(q)) | 
             (Doctor.last_name.contains(q)) | 
             (Department.name.contains(q))
-        ).all()
-    else:
-        doctors = Doctor.query.all()
-    return render_template('admin/doctors.html', doctors=doctors)
+        )
+    if dept_id:
+        query = query.filter(Doctor.department_id == dept_id)
+    doctors = query.all()
+    departments = Department.query.all()
+    return render_template('admin/doctors.html', doctors=doctors, departments=departments)
 
 @admin.route('/doctors/add', methods=['GET', 'POST'])
 @login_required
@@ -118,7 +121,7 @@ def delete_doctor(id):
     flash('Doctor removed from system.', 'warning')
     return redirect(url_for('admin.doctors'))
 
-# --- MANAGE PATIENTS (Updated with History Link) ---
+# MANAGE PATIENTS
 @admin.route('/patients')
 @login_required
 @role_required('admin')
@@ -139,7 +142,6 @@ def patients():
 @role_required('admin')
 def patient_history(id):
     patient = Patient.query.get_or_404(id)
-    # Admin viewing complete history
     history = Treatment.query.join(Appointment).filter(
         Appointment.patient_id == patient.id
     ).order_by(Appointment.date.desc()).all()

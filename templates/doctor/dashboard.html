@@ -2,11 +2,11 @@
 {% block content %}
 <div class="row mb-4">
     <div class="col-md-8">
-        <h2>Doctor's Dashboard</h2>
-        <p class="text-muted">Welcome, Dr. {{ user.doctor_profile.last_name }}</p>
+        <h2 class="text-light">Doctor's Dashboard</h2>
+        <h6 class="text-light">Welcome, Dr. {{ user.doctor_profile.last_name }}</h6>
     </div>
     <div class="col-md-4 text-end">
-        <a href="{{ url_for('doctor.availability') }}" class="btn btn-outline-primary">📅 Update Availability</a>
+        <a href="{{ url_for('doctor.availability') }}" class="btn btn-outline-light">Update Availability</a>
     </div>
 </div>
 
@@ -37,8 +37,8 @@
                     </td>
                     <td>{{ appt.patient.age }} / {{ appt.patient.gender }}</td>
                     <td>
-                        <a href="{{ url_for('doctor.treat_appointment', id=appt.id) }}" class="btn btn-success btn-sm">✅ Complete & Treat</a>
-                        <a href="{{ url_for('doctor.cancel_appointment', id=appt.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this appointment?')">❌ Cancel</a>
+                        <a href="{{ url_for('doctor.treat_appointment', id=appt.id) }}" class="btn btn-success btn-sm">Complete</a>
+                        <a href="{{ url_for('doctor.cancel_appointment', id=appt.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this appointment?')">Cancel</a>
                     </td>
                 </tr>
                 {% else %}
