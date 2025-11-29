@@ -22,7 +22,7 @@ def dashboard():
                          pat_count=pat_count,
                          appt_count=appt_count)
 
-# MANAGE DOCTORS
+# manage doctors
 @admin.route('/doctors')
 @login_required
 @role_required('admin')
